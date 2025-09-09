@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简约音乐播放器</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        .player-container {
+            position: relative;
+            width: 80px;
+            height: 40px;
+        }
+        
+        .control-btn {
+            position: absolute;
+            width: 35px;
+            height: 35px;
+            background: none; /* 无背景色 */
+            border: none;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+            padding: 0;
+        }
+        
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .play-btn {
+            left: 0;
+        }
+        
+        .stop-btn {
+            right: 0;
+        }
+        
+        .control-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: rgba(0, 0, 0, 0.3); /* 半透明图标 */
+            transition: fill 0.2s ease;
+        }
+        
+        .control-btn:hover svg {
+            fill: rgba(0, 0, 0, 0.5); /* 悬停时稍微加深 */
+        }
+        
+        .audio-container {
+            display: none; /* 隐藏音频元素 */
+        }
+    </style>
+</head>
+<body>
+    <div class="player-container">
+        <button class="control-btn play-btn" id="playBtn">
+            <svg viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+            </svg>
+        </button>
+        <button class="control-btn stop-btn" id="stopBtn">
+            <svg viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="12"/>
+            </svg>
+        </button>
+    </div>
+    
+    <div class="audio-container">
+        <audio id="bgMusic">
+            <source src="" type="audio/mp3">
+        </audio>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bgMusic = document.getElementById('bgMusic');
+            const playBtn = document.getElementById('playBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            
+            // 转换Dropbox链接为直接可播放链接
+            function convertDropboxLink(link) {
+                return link.replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+                          .replace('?dl=0', '');
+            }
+            
+            // 设置音乐源
+            const musicUrl = convertDropboxLink('https://www.dropbox.com/scl/fi/es6vfyevv1i1dr8ji5u03/.mp3?rlkey=g30m8ed47sd0i60howlbvq7uj&st=ts64qlff&dl=0');
+            bgMusic.src = musicUrl;
+            bgMusic.volume = 0.15; // 设置音量为15%
+            bgMusic.loop = false; // 只播放一次
+            
+            // 更新播放按钮图标
+            function updatePlayButton() {
+                if (bgMusic.paused) {
+                    playBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                    `;
+                } else {
+                    playBtn.innerHTML = `
+                        <svg viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                    `;
+                }
+            }
+            
+            // 尝试自动播放
+            const playPromise = bgMusic.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    // 自动播放成功
+                    updatePlayButton();
+                }).catch(error => {
+                    // 自动播放失败
+                    console.log('自动播放被阻止，需要用户交互');
+                    updatePlayButton();
+                });
+            }
+            
+            // 播放按钮功能
+            playBtn.addEventListener('click', function() {
+                if (bgMusic.paused) {
+                    bgMusic.play();
+                } else {
+                    bgMusic.pause();
+                }
+                updatePlayButton();
+            });
+            
+            // 停止按钮功能
+            stopBtn.addEventListener('click', function() {
+                bgMusic.pause();
+                bgMusic.currentTime = 0;
+                updatePlayButton();
+            });
+            
+            // 音乐结束时重置按钮
+            bgMusic.addEventListener('ended', function() {
+                updatePlayButton();
+            });
+        });
+    </script>
+</body>
+</html>
